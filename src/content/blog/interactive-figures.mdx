@@ -1,0 +1,85 @@
+---
+title: 'Interactive figures in a static blog'
+description: 'How the charts in these posts work — a React island in an MDX file, hydrated only when it scrolls into view.'
+pubDate: 'Aug 01 2026'
+---
+
+import LRScheduleChart from '../../components/LRScheduleChart.tsx';
+
+This post is a working reference for the blog itself. It exists to demonstrate the
+one thing that's hard to set up and easy to copy afterwards: a figure the reader
+can manipulate, embedded in an otherwise ordinary markdown post.
+
+Here's one. Drag the sliders.
+
+<LRScheduleChart client:visible />
+
+Everything else on this page is static HTML. That figure is the only part that
+ships JavaScript, and it doesn't ship any until you scroll to it.
+
+## How it works
+
+The post is an `.mdx` file, which is markdown that can import components. Two lines
+do the work — an import at the top:
+
+```jsx
+import LRScheduleChart from '../../components/LRScheduleChart.tsx';
+```
+
+and the component itself, dropped mid-prose like any other markdown block:
+
+```jsx
+<LRScheduleChart client:visible />
+```
+
+The `client:visible` part is the interesting bit. Astro renders every component to
+static HTML at build time and ships **zero JavaScript by default**. A client
+directive opts a single component back into being interactive:
+
+| Directive | When it hydrates |
+| --- | --- |
+| `client:load` | Immediately on page load |
+| `client:idle` | Once the main thread goes quiet |
+| `client:visible` | When it scrolls into the viewport |
+| `client:only="react"` | Skips server rendering entirely |
+
+`client:visible` is the right default for a figure partway down a post. A reader who
+bounces after two paragraphs never downloads the chart bundle at all. Each component
+is an independent island — the rest of the page stays static no matter how many you
+embed.
+
+## Writing a new figure
+
+The chart above lives in `src/components/LRScheduleChart.tsx` and is a plain React
+component — `useState` for the sliders, `useMemo` to recompute the curves. Nothing
+about it is Astro-specific, which means the fastest way to build a new one is to copy
+that file and change the math.
+
+Two conventions in there are worth keeping when you do.
+
+**Colors come from CSS, not from JavaScript.** The series colors are set by class in
+`src/styles/viz.css` against custom properties that swap for dark mode:
+
+```css
+.viz-root .s1 .recharts-line-curve {
+	stroke: var(--series-1);
+}
+```
+
+CSS beats SVG presentation attributes, so the figure follows the reader's light/dark
+setting with no re-render and no flash. Hardcoding hex in the component would break
+that.
+
+**Nothing is reachable only by hovering.** The tooltip is a convenience on top of a
+legend and a table view, not the only way to read a value — which matters for
+keyboard users, for anyone on a touchscreen, and for the two series whose colors sit
+close together at a glance.
+
+## Comments
+
+Comments below are GitHub Discussions, through [giscus](https://giscus.app). No
+database and no third-party account: replies are real Discussions in this repo, and
+moderating one is the same as moderating any GitHub thread.
+
+Each thread is keyed to the post's URL path, so renaming a post's slug orphans its
+comments. Worth settling a slug before sharing a link widely.

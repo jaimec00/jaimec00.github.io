@@ -1,0 +1,37 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`About — ${SITE_TITLE}`} description="About this site and who writes it." />
+		<style>
+			main :global(p) {
+				color: rgb(var(--gray-dark));
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>About</h1>
+
+			<!-- Replace this with your own. -->
+			<p>
+				I'm Jaime. I write here about what I'm building — the problems that turned out to be
+				harder than expected, and the ones that turned out to be easier.
+			</p>
+
+			<p>
+				Code lives on <a href="https://github.com/jaimec00" rel="noopener">GitHub</a>. Posts have
+				comments at the bottom, which are GitHub Discussions on this repo, so replies are welcome
+				there.
+			</p>
+		</main>
+		<Footer />
+	</body>
+</html>

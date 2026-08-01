@@ -1,0 +1,17 @@
+[workspace]
+authors = ["jaimec00 <hejaca00@gmail.com>"]
+channels = ["conda-forge"]
+name = "blog"
+platforms = ["osx-arm64", "linux-64"]
+version = "0.1.0"
+
+# pixi provides the Node runtime; npm provides the libraries.
+# `pixi run <task>` activates the env first, so you never need to think about it.
+[tasks]
+install = "npm install"
+dev = "npm run dev"
+build = "npm run build"
+preview = "npm run preview"
+
+[dependencies]
+nodejs = ">=22"

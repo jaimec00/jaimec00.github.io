@@ -1,0 +1,87 @@
+---
+// Comments backed by GitHub Discussions via giscus (https://giscus.app).
+//
+// No database, no moderation panel, no third-party account: readers comment
+// with the GitHub account they already have, and every thread is a real
+// Discussion in the repo that you can moderate from GitHub.
+//
+// `mapping="pathname"` ties a thread to the post's URL path, so renaming a
+// post's slug orphans its comments. Rename slugs before a post has traction,
+// or rename the backing Discussion's title to match afterwards.
+//
+// Requires the giscus GitHub App to be installed on the repo:
+//   https://github.com/apps/giscus
+import { GISCUS_REPO } from '../consts';
+
+const REPO_ID = 'R_kgDOTqbGiQ';
+const CATEGORY = 'Announcements';
+const CATEGORY_ID = 'DIC_kwDOTqbGic4DCeFd';
+---
+
+<section class="comments" aria-label="Comments">
+	<h2>Comments</h2>
+	<script
+		src="https://giscus.app/client.js"
+		data-repo={GISCUS_REPO}
+		data-repo-id={REPO_ID}
+		data-category={CATEGORY}
+		data-category-id={CATEGORY_ID}
+		data-mapping="pathname"
+		data-strict="1"
+		data-reactions-enabled="1"
+		data-emit-metadata="0"
+		data-input-position="top"
+		data-theme="preferred_color_scheme"
+		data-lang="en"
+		data-loading="lazy"
+		crossorigin="anonymous"
+		async></script>
+
+	<noscript>
+		<p>
+			Comments require JavaScript. You can also
+			<a href={`https://github.com/${GISCUS_REPO}/discussions`}>reply on GitHub Discussions</a>.
+		</p>
+	</noscript>
+</section>
+
+<script is:inline>
+	// The widget renders in a cross-origin iframe, so it can't inherit the page's
+	// CSS. `preferred_color_scheme` above covers the OS setting; this covers the
+	// manual toggle, which the iframe would otherwise never hear about.
+	(() => {
+		const send = (theme) => {
+			const frame = document.querySelector('iframe.giscus-frame');
+			frame?.contentWindow?.postMessage(
+				{ giscus: { setConfig: { theme } } },
+				'https://giscus.app',
+			);
+		};
+
+		document.addEventListener('themechange', (event) => {
+			send(event.detail === 'dark' ? 'dark' : 'light');
+		});
+
+		// The iframe mounts asynchronously; if a preference was already stored, it
+		// loads with the OS theme and needs correcting once it announces itself.
+		window.addEventListener('message', (event) => {
+			if (event.origin !== 'https://giscus.app') return;
+			if (!event.data?.giscus) return;
+
+			const stored = localStorage.getItem('theme');
+			if (stored === 'light' || stored === 'dark') send(stored);
+		});
+	})();
+</script>
+
+<style>
+	.comments {
+		margin-top: 4rem;
+		padding-top: 2rem;
+		border-top: 1px solid rgb(var(--gray-light));
+	}
+	.comments h2 {
+		margin: 0 0 1rem;
+		font-size: 1.25rem;
+	}
+</style>

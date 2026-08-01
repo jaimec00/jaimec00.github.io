@@ -1,0 +1,254 @@
+/*
+  Based on Bear Blog's default CSS.
+  https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
+  License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
+ */
+
+/*
+ * Theming.
+ *
+ * Two signals, and the manual one must win in both directions:
+ *   - `prefers-color-scheme` follows the OS
+ *   - `[data-theme]` on <html> is the reader's explicit toggle
+ *
+ * The `:not([data-theme='light'])` guard on the media query is what lets
+ * someone force light mode while their OS is dark. Dark values are declared
+ * twice on purpose — once per signal.
+ *
+ * Colors are RGB triplets so existing `rgb(var(--gray) / 50%)` calls keep
+ * working. The dark column is a chosen set of steps, not an inverted light one,
+ * and it shares a surface with the chart tokens in viz.css.
+ */
+
+:root {
+	color-scheme: light;
+
+	--accent: #2337ff;
+	--accent-dark: #000d8a;
+	--black: 15, 18, 25;
+	--gray: 96, 115, 159;
+	--gray-light: 229, 233, 240;
+	--gray-dark: 34, 41, 57;
+
+	--page-bg: #ffffff;
+	--header-bg: #ffffff;
+	--code-bg: rgb(var(--gray-light));
+	--gray-gradient: rgba(var(--gray-light), 50%), var(--page-bg);
+	--box-shadow:
+		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
+		0 16px 32px rgba(var(--gray), 33%);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:where(:not([data-theme='light'])) {
+		color-scheme: dark;
+
+		--accent: #7fa9ff;
+		--accent-dark: #a9c4ff;
+		--black: 237, 237, 235; /* headings — near-white */
+		--gray: 137, 135, 129; /* muted / metadata */
+		--gray-light: 44, 44, 42; /* hairlines and rules */
+		--gray-dark: 195, 194, 183; /* body text */
+
+		--page-bg: #0d0d0d;
+		--header-bg: #131312;
+		--code-bg: #1a1a19;
+		--gray-gradient: rgba(var(--gray-light), 40%), var(--page-bg);
+		--box-shadow:
+			0 2px 6px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 45%), 0 16px 32px rgb(0 0 0 / 45%);
+	}
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+
+	--accent: #7fa9ff;
+	--accent-dark: #a9c4ff;
+	--black: 237, 237, 235;
+	--gray: 137, 135, 129;
+	--gray-light: 44, 44, 42;
+	--gray-dark: 195, 194, 183;
+
+	--page-bg: #0d0d0d;
+	--header-bg: #131312;
+	--code-bg: #1a1a19;
+	--gray-gradient: rgba(var(--gray-light), 40%), var(--page-bg);
+	--box-shadow:
+		0 2px 6px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 45%), 0 16px 32px rgb(0 0 0 / 45%);
+}
+
+body {
+	font-family: var(--font-atkinson);
+	margin: 0;
+	padding: 0;
+	text-align: left;
+	/* Longhand, not the shorthand: `background:` would reset background-color
+	   and leave everything past the 600px gradient stuck on white. */
+	background-color: var(--page-bg);
+	background-image: linear-gradient(var(--gray-gradient));
+	background-repeat: no-repeat;
+	background-size: 100% 600px;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+	color: rgb(var(--gray-dark));
+	font-size: 20px;
+	line-height: 1.7;
+}
+main {
+	width: 720px;
+	max-width: calc(100% - 2em);
+	margin: auto;
+	padding: 3em 1em;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin: 0 0 0.5rem 0;
+	color: rgb(var(--black));
+	line-height: 1.2;
+}
+h1 {
+	font-size: 3.052em;
+}
+h2 {
+	font-size: 2.441em;
+}
+h3 {
+	font-size: 1.953em;
+}
+h4 {
+	font-size: 1.563em;
+}
+h5 {
+	font-size: 1.25em;
+}
+strong,
+b {
+	font-weight: 700;
+}
+a {
+	color: var(--accent);
+}
+a:hover {
+	color: var(--accent);
+}
+p {
+	margin-bottom: 1em;
+}
+.prose p {
+	margin-bottom: 2em;
+}
+textarea {
+	width: 100%;
+	font-size: 16px;
+}
+input {
+	font-size: 16px;
+}
+table {
+	width: 100%;
+}
+img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 8px;
+}
+code {
+	padding: 2px 5px;
+	background-color: var(--code-bg);
+	border-radius: 2px;
+}
+pre {
+	padding: 1.5em;
+	border-radius: 8px;
+}
+pre > code {
+	all: unset;
+}
+blockquote {
+	border-left: 4px solid var(--accent);
+	padding: 0 0 0 20px;
+	margin: 0;
+	font-size: 1.333em;
+}
+hr {
+	border: none;
+	border-top: 1px solid rgb(var(--gray-light));
+}
+@media (max-width: 720px) {
+	body {
+		font-size: 18px;
+	}
+	main {
+		padding: 1em;
+	}
+}
+
+/*
+ * Syntax highlighting.
+ *
+ * astro.config.mjs builds every code block with a light AND a dark theme; Shiki
+ * emits the dark one as `--shiki-dark*` custom properties on each token. These
+ * rules swap to them. No JS, no flash — the block is already correct at paint.
+ */
+@media (prefers-color-scheme: dark) {
+	:root:where(:not([data-theme='light'])) .astro-code,
+	:root:where(:not([data-theme='light'])) .astro-code span {
+		color: var(--shiki-dark) !important;
+		background-color: var(--shiki-dark-bg) !important;
+		font-style: var(--shiki-dark-font-style) !important;
+		font-weight: var(--shiki-dark-font-weight) !important;
+		text-decoration: var(--shiki-dark-text-decoration) !important;
+	}
+}
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+	color: var(--shiki-dark) !important;
+	background-color: var(--shiki-dark-bg) !important;
+	font-style: var(--shiki-dark-font-style) !important;
+	font-weight: var(--shiki-dark-font-weight) !important;
+	text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/*
+ * Theme toggle icon: show the mode you'd switch TO, so the moon means
+ * "go dark". Same two-signal pattern as the palette above.
+ */
+.theme-toggle .icon-sun {
+	display: none;
+}
+@media (prefers-color-scheme: dark) {
+	:root:where(:not([data-theme='light'])) .theme-toggle .icon-moon {
+		display: none;
+	}
+	:root:where(:not([data-theme='light'])) .theme-toggle .icon-sun {
+		display: block;
+	}
+}
+:root[data-theme='dark'] .theme-toggle .icon-moon {
+	display: none;
+}
+:root[data-theme='dark'] .theme-toggle .icon-sun {
+	display: block;
+}
+
+.sr-only {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	position: absolute !important;
+	height: 1px;
+	width: 1px;
+	overflow: hidden;
+	/* IE6, IE7 - a 0 height clip, off to the bottom right of the visible 1px box */
+	clip: rect(1px 1px 1px 1px);
+	/* maybe deprecated but we need to support legacy browsers */
+	clip: rect(1px, 1px, 1px, 1px);
+	/* modern browsers, clip-path works inwards from each corner */
+	clip-path: inset(50%);
+	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
+	white-space: nowrap;
+}

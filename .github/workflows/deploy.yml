@@ -1,0 +1,52 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Lets you re-deploy from the Actions tab without pushing a commit.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let an in-flight deploy finish rather than cancelling it — a half-applied
+# Pages deployment is worse than a slightly stale one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # pixi.lock pins the Node version, so CI builds on the same runtime as
+      # the laptop that wrote the post. `frozen` fails loudly if pixi.lock has
+      # drifted from pixi.toml instead of silently resolving something else.
+      - uses: prefix-dev/setup-pixi@v0.10.0
+        with:
+          frozen: true
+          cache: true
+
+      - name: Install dependencies
+        run: pixi run npm ci
+
+      - name: Build
+        run: pixi run npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
